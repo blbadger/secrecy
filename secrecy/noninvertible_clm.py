@@ -251,14 +251,13 @@ class ParallelNoninvertibleModel(nn.Module):
         if self.route_method == 'embedding_split':
             secret_provider_input = encoder_outputs # copy encoder_outputs
             if self.provider_emb_compression > 1:
-                secret_provider_input = self.out_provider_proj(self.in_provider_proj(secret_provider_input))
+                secret_provider_input = self.out_provider_proj(self.in_provider_proj(secret_provider_input)).to(encoder_outputs.dtype)
             provider_input = encoder_outputs # provider input is assigned to the unified encoder output
             # mask for obfuscated tokens
             mask = torch.zeros(encoder_outputs.shape, dtype=torch.bool, device=encoder_outputs.device)
             mask[:, self.obfuscated_tokens, :] = True
             # secret token index embeddings are swapped for secret embeddings
-            provider_input = torch.where(mask == 1, secret_provider_input, provider_input) # provider_input[:, self.obfuscated_tokens, :] = secret_provider_input
-
+            provider_input = torch.where(mask == True, secret_provider_input, provider_input).to(encoder_outputs.dtype).to(encoder_outputs.device) # provider_input[:, self.obfuscated_tokens, :] = secret_provider_input
         elif self.route_method == 'no_info':
             client_input = encoder_outputs
             provider_input = self.provider_wte(x)
