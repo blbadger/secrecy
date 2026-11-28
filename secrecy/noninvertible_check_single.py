@@ -90,9 +90,9 @@ compress_provider_factor=1
 #decoder_dim=512
 #model, inverter = init_noninvertible_mixer(tokenizer, vocab_size, decoder_dim=decoder_dim, mixer_residual=True, noninv_layers=noninv_layers)
 
-n_tokens_obfuscated = 384
+n_tokens_obfuscated = 128
 random_secrecy = False
-compress_provider_factor = 128 
+compress_provider_factor = 1 
 route_method = 'embedding_split'
 client_dim = 512 
 decoder_dim = 512 
@@ -114,7 +114,7 @@ original_inverter_state = inverter.state_dict()
 
 
 # load_model, train inverter from scratch (model remains frozen)
-model_checkpoint_path = f"{checkpoint_root}/noninvertible_parallel_s384_c128_d512_b64x2/step_200000/clm_model.safetensors"
+model_checkpoint_path = f"{checkpoint_root}/noninvertible_parallel_s128_c1_d512_b64x2/step_200000/clm_model.safetensors"
 model_state_dict = load_file(model_checkpoint_path)
 #model_checkpoint_path = f"{checkpoint_root}/noninvertible_mixer_nomidresid_freeze_noni_b32x4/step_200000/clm_model.safetensors"
 #model_state_dict = load_file(model_checkpoint_path)
@@ -183,7 +183,7 @@ model, model_optimizer, inverter, inverter_optimizer, train_dataloader, test_dat
 loss_fn = torch.nn.CrossEntropyLoss()
 
 n_devices = accelerator.num_processes
-output_dir = f"{data_root}/noninvertible_check_parallel_s384_c128_b{batch_size}x{n_devices}"
+output_dir = f"{data_root}/noninvertible_check_parallel_s4_c128_b{batch_size}x{n_devices}"
 print ('Model loaded, inverter initialized, training inverter only')
 
 # save driver code snapshot in checkpoint dir

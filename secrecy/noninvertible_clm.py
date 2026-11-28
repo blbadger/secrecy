@@ -153,7 +153,7 @@ class ParallelNoninvertibleModel(nn.Module):
         super().__init__()
         self.cel = nn.CrossEntropyLoss()
         self.tokenized_length = tokenized_length
-        if n_tokens_obfuscated:
+        if n_tokens_obfuscated is not None:
             self.obfuscate_first_n = n_tokens_obfuscated
             self.obfuscated_tokens = torch.arange(n_tokens_obfuscated)
         self.random_secrecy = random_secrecy
@@ -249,14 +249,15 @@ class ParallelNoninvertibleModel(nn.Module):
         encoder_outputs = self.unified_encoder(input_ids=x, attention_mask=attention_mask).last_hidden_state # shape [b t e]
         client_input = encoder_outputs
         if self.route_method == 'embedding_split':
-            secret_provider_input = encoder_outputs[:, self.obfuscate_first_n, :]
+            secret_provider_input = encoder_outputs # copy encoder_outputs
             if self.provider_emb_compression > 1:
                 secret_provider_input = self.out_provider_proj(self.in_provider_proj(secret_provider_input))
-            provider_input = encoder_outputs
+            provider_input = encoder_outputs # provider input is assigned to the unified encoder output
             # mask for obfuscated tokens
-            mask = torch.zeros(encoder_outputs.shape[1], dtype=torch.bool, device=encoder_outputs.device)
-            mask[self.obfuscated_tokens] = True
-            provider_input = torch.where(mask[None, :, None] == 1, secret_provider_input.unsqueeze(1), provider_input) # provider_input[:, self.obfuscated_tokens, :] = secret_provider_input
+            mask = torch.zeros(encoder_outputs.shape, dtype=torch.bool, device=encoder_outputs.device)
+            mask[:, self.obfuscated_tokens, :] = True
+            # secret token index embeddings are swapped for secret embeddings
+            provider_input = torch.where(mask == 1, secret_provider_input, provider_input) # provider_input[:, self.obfuscated_tokens, :] = secret_provider_input
 
         elif self.route_method == 'no_info':
             client_input = encoder_outputs

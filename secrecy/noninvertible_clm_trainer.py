@@ -752,8 +752,13 @@ if __name__ == '__main__':
     tokenizer = AutoTokenizer.from_pretrained(f'{data_root}/tokenizer_fineweb_8k')
     tokenizer.pad_token = tokenizer.eos_token
     vocab_size = len(tokenizer)
+<<<<<<< HEAD
     n_tokens_obfuscated = 512 * 40 // 100
     compress_provider_factor = 128
+=======
+    n_tokens_obfuscated = 128
+    compress_provider_factor = 1
+>>>>>>> e4116b2 (debugged secret index pass)
     route_method = 'embedding_split'
     random_secrecy = True
     client_dim = 512
@@ -885,7 +890,7 @@ if __name__ == '__main__':
     loss_fn = torch.nn.CrossEntropyLoss()
 
     n_devices = accelerator.num_processes
-    checkpoint_dir = f"{data_root}/noninvertible_parallel_0.4redaction_c128_d{decoder_dim}_b{batch_size}x{n_devices}"
+    checkpoint_dir = f"{data_root}/noninvertible_parallel_s128_c1_d{decoder_dim}_b{batch_size}x{n_devices}"
 
     print (f"training model, saving to {checkpoint_dir}")
     # save driver code snapshot in checkpoint dir
