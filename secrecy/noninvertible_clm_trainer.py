@@ -752,13 +752,8 @@ if __name__ == '__main__':
     tokenizer = AutoTokenizer.from_pretrained(f'{data_root}/tokenizer_fineweb_8k')
     tokenizer.pad_token = tokenizer.eos_token
     vocab_size = len(tokenizer)
-<<<<<<< HEAD
-    n_tokens_obfuscated = 512 * 40 // 100
+    n_tokens_obfuscated = 511
     compress_provider_factor = 128
-=======
-    n_tokens_obfuscated = 128
-    compress_provider_factor = 1
->>>>>>> e4116b2 (debugged secret index pass)
     route_method = 'embedding_split'
     random_secrecy = True
     client_dim = 512
